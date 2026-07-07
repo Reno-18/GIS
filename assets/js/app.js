@@ -20,11 +20,13 @@ let measureMarkers = [];
 let isDrawing = false;
 let drawControl = null;
 let drawnItems = null;
+let drawHandler = null;
 let gpsWatchId = null;
 let gpsBestAccuracy = Infinity;
 let routePolyline = null;
 let useDmsFormat = false;
 let totalDrawnArea = 0;
+let markerMode = true;
 
 // Three.js Globe State
 let globeScene, globeCamera, globeRenderer, globeGroup, globeMarkerGroup;

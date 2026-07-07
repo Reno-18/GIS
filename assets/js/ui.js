@@ -221,3 +221,53 @@ function toggleStatusBar() {
   }
 }
 
+// Toggle Header Bar visibility
+function toggleHeader() {
+  const header = document.getElementById('appHeader');
+  if (!header) return;
+
+  const isHidden = header.classList.toggle('header-hidden');
+  
+  // Show/hide the header restore button
+  const restoreBtn = document.getElementById('headerRestoreBtn');
+  if (restoreBtn) {
+    restoreBtn.style.display = isHidden ? 'flex' : 'none';
+  }
+}
+
+// Toggle Marker Mode (marker placement vs free pan)
+function toggleMarkerMode() {
+  markerMode = !markerMode;
+  updateMarkerModeUI();
+
+  // Change map cursor
+  const mapEl = document.getElementById('map');
+  if (mapEl) {
+    mapEl.style.cursor = markerMode ? 'crosshair' : 'grab';
+  }
+
+  if (typeof showToast === 'function') {
+    if (markerMode) {
+      showToast('📍 Mode marker aktif. Klik peta untuk menambah marker.', 'info');
+    } else {
+      showToast('🖐️ Mode navigasi aktif. Geser peta dengan bebas.', 'info');
+    }
+  }
+}
+
+// Update Marker Mode UI state
+function updateMarkerModeUI() {
+  const btn = document.getElementById('btnMarkerMode');
+  if (!btn) return;
+
+  if (markerMode) {
+    btn.classList.add('active');
+    btn.innerHTML = '<i class="fas fa-map-marker-alt"></i> Mode Marker';
+    btn.title = 'Mode Marker aktif - klik peta untuk tambah marker';
+  } else {
+    btn.classList.remove('active');
+    btn.innerHTML = '<i class="fas fa-hand-paper"></i> Mode Navigasi';
+    btn.title = 'Mode Navigasi - geser peta dengan bebas';
+  }
+}
+

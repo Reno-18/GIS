@@ -88,7 +88,65 @@ body {
   padding: 0 20px;
   z-index: 1001;
   box-shadow: var(--shadow-md);
-  transition: var(--transition);
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Header hidden state */
+.app-header.header-hidden {
+  transform: translateY(calc(-100% - 30px));
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Header restore button */
+.header-restore-btn {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1002;
+  width: 40px;
+  height: 24px;
+  border-radius: 0 0 12px 12px;
+  background: var(--sidebar-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-color);
+  border-top: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: slideDownRestore 0.3s ease;
+}
+
+.header-restore-btn:hover {
+  color: var(--primary);
+  background: var(--card-bg);
+  height: 30px;
+}
+
+@keyframes slideDownRestore {
+  from { transform: translateX(-50%) translateY(-100%); opacity: 0; }
+  to { transform: translateX(-50%) translateY(0); opacity: 1; }
+}
+
+/* Header toggle button */
+.btn-header-toggle {
+  padding: 6px 8px !important;
+  min-width: 32px;
+}
+
+/* Marker mode button active state with accent glow */
+#btnMarkerMode.active {
+  background: var(--primary) !important;
+  color: #fff !important;
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 12px rgba(43, 106, 76, 0.3);
 }
 
 .app-header .brand {
@@ -1413,6 +1471,25 @@ body.sidebar-collapsed .watermark {
   .toast-item {
     width: 100%;
   }
+
+  /* Hide header restore on mobile (header is always visible) */
+  .header-restore-btn {
+    top: 6px;
+    width: 36px;
+    height: 20px;
+    font-size: 0.6rem;
+  }
+
+  /* Mobile marker mode button text */
+  #btnMarkerMode .btn-text {
+    display: none;
+  }
+}
+
+/* Hide the Leaflet.Draw default toolbar - we use programmatic activation */
+.leaflet-draw-toolbar,
+.leaflet-draw-actions {
+  display: none !important;
 }
 
 /* ╔══════════════════════════════════════════╗

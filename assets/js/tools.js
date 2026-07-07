@@ -99,40 +99,35 @@ function toggleDrawArea() {
     if (btn) btn.classList.add('active');
     if (isMeasuring) toggleMeasure(); // Deactivate other drawing tools
 
-    drawControl = new L.Control.Draw({
-      draw: {
-        polygon: {
-          allowIntersection: false,
-          shapeOptions: {
-            color: '#2B6A4C', // Forest Green theme
-            fillColor: '#2B6A4C',
-            fillOpacity: 0.15,
-            weight: 2
-          }
-        },
-        polyline: false,
-        rectangle: false,
-        circle: false,
-        marker: false,
-        circlemarker: false
-      },
-      edit: {
-        featureGroup: drawnItems,
-        remove: true
+    // Initialize drawnItems if not already
+    if (!drawnItems) {
+      drawnItems = new L.FeatureGroup();
+      map.addLayer(drawnItems);
+    }
+
+    // Setup event listener
+    map.on(L.Draw.Event.CREATED, onDrawCreated);
+
+    // Programmatically start polygon drawing handler
+    drawHandler = new L.Draw.Polygon(map, {
+      allowIntersection: false,
+      shapeOptions: {
+        color: '#2B6A4C',
+        fillColor: '#2B6A4C',
+        fillOpacity: 0.15,
+        weight: 2
       }
     });
-
-    map.addControl(drawControl);
-    map.on(L.Draw.Event.CREATED, onDrawCreated);
+    drawHandler.enable();
     
     if (typeof showToast === 'function') {
-      showToast('⬡ Mode gambar area aktif.', 'info');
+      showToast('⬡ Mode gambar area aktif. Klik titik-titik pada peta untuk membentuk polygon, lalu klik titik pertama untuk menutup.', 'info');
     }
   } else {
     if (btn) btn.classList.remove('active');
-    if (drawControl) {
-      map.removeControl(drawControl);
-      drawControl = null;
+    if (drawHandler) {
+      drawHandler.disable();
+      drawHandler = null;
     }
     map.off(L.Draw.Event.CREATED, onDrawCreated);
   }
@@ -158,10 +153,57 @@ function onDrawCreated(e) {
     e.layer.bindPopup(`
       <div class="popup-title">Area Polygon</div>
       <div class="popup-coords">📐 Luas: ${km2} km²</div>
+      <button class="popup-delete-btn" onclick="removeDrawnLayer(this)">
+        <i class="fas fa-trash-alt"></i> Hapus Area
+      </button>
     `).openPopup();
 
     if (typeof animateCounter === 'function') {
       animateCounter('statArea', totalDrawnArea, 400, ' km²');
+    }
+
+    if (typeof showToast === 'function') {
+      showToast(`✅ Area polygon: ${km2} km²`, 'success');
+    }
+  }
+
+  // Auto-deactivate drawing mode after polygon is created
+  isDrawing = false;
+  const btn = document.getElementById('btnDraw');
+  if (btn) btn.classList.remove('active');
+  if (drawHandler) {
+    drawHandler.disable();
+    drawHandler = null;
+  }
+  map.off(L.Draw.Event.CREATED, onDrawCreated);
+}
+
+// Remove a drawn layer from the map
+function removeDrawnLayer(btnEl) {
+  // Find the popup's source layer
+  const popup = btnEl.closest('.leaflet-popup-content-wrapper');
+  if (popup) {
+    map.closePopup();
+  }
+  // Remove the last added drawn item
+  const layers = drawnItems.getLayers();
+  if (layers.length > 0) {
+    const lastLayer = layers[layers.length - 1];
+    drawnItems.removeLayer(lastLayer);
+    // Recalculate total area
+    totalDrawnArea = 0;
+    drawnItems.eachLayer(function(layer) {
+      if (layer.getLatLngs) {
+        const latlngs = layer.getLatLngs()[0];
+        const area = calculatePolygonArea(latlngs);
+        totalDrawnArea += parseFloat((area / 1e6).toFixed(4));
+      }
+    });
+    if (typeof animateCounter === 'function') {
+      animateCounter('statArea', totalDrawnArea, 400, ' km²');
+    }
+    if (typeof showToast === 'function') {
+      showToast('🗑️ Area polygon dihapus.', 'warning');
     }
   }
 }

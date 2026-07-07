@@ -132,6 +132,7 @@ function onMapClick(e) {
     return;
   }
   if (isDrawing) return;
+  if (!markerMode) return;
 
   pendingLatLng = e.latlng;
   

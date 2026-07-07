@@ -26,21 +26,32 @@
   <!-- ╔══════════════════════════════════════════╗
        ║  HEADER BAR (FLOATING OVER MAP)          ║
        ╚══════════════════════════════════════════╝ -->
-  <header class="app-header">
+  <header class="app-header" id="appHeader">
     <div class="brand">
       <i class="fas fa-globe-asia"></i>
       <span class="brand-text">GIS Explorer</span>
       <span style="font-size:0.6rem; color:var(--text-secondary); font-weight:500; margin-left:2px;">v2.0</span>
     </div>
     <div class="header-actions">
+      <button class="btn active" id="btnMarkerMode" onclick="toggleMarkerMode()" title="Mode Marker aktif - klik peta untuk tambah marker">
+        <i class="fas fa-map-marker-alt"></i><span class="btn-text"> Mode Marker</span>
+      </button>
       <button class="btn" id="btnGps" onclick="getGpsLocation()" title="Lokasi Saya">
         <i class="fas fa-location-crosshairs"></i><span class="btn-text"> Lokasi Saya</span>
       </button>
       <button class="btn" id="btnDarkMode" onclick="toggleDarkMode()" title="Dark Mode">
         <i class="fas fa-moon"></i><span class="btn-text"> Mode Gelap</span>
       </button>
+      <button class="btn btn-header-toggle" id="btnHideHeader" onclick="toggleHeader()" title="Sembunyikan Header">
+        <i class="fas fa-chevron-up"></i>
+      </button>
     </div>
   </header>
+
+  <!-- Header restore button (visible when header is hidden) -->
+  <button class="header-restore-btn" id="headerRestoreBtn" onclick="toggleHeader()" title="Tampilkan Header" style="display:none">
+    <i class="fas fa-chevron-down"></i>
+  </button>
 
   <!-- ╔══════════════════════════════════════════╗
        ║  MAIN VIEW WRAPPER                       ║
