@@ -319,6 +319,51 @@ function searchLocation() {
     btn.innerHTML = '<span class="spinner-border spinner-border-sm" style="width:0.9rem; height:0.9rem; border-width:0.12em"></span>';
   }
 
+  // Bersihkan karakter yang mungkin mengganggu dan ubah koma menjadi titik untuk desimal (jika format spasi)
+  let cleanQuery = query.replace(/[^\d\.,\-\s]/g, '').trim();
+  
+  // Cek apakah query adalah koordinat (mendukung format dengan/tanpa koma, dan opsional parameter ke-3/zoom)
+  const coordRegex = /^(-?\d+(?:\.\d+)?)[,\s]+(-?\d+(?:\.\d+)?)(?:[,\s]+(\d+(?:\.\d+)?))?$/;
+  const match = cleanQuery.match(coordRegex);
+
+  if (match) {
+    const lat = parseFloat(match[1]);
+    const lon = parseFloat(match[2]);
+    const zoomLevel = match[3] ? parseInt(match[3], 10) : 15;
+    
+    // Pastikan rentang koordinat valid
+    if (lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180) {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-search"></i>';
+      }
+      
+      if (searchMarker) map.removeLayer(searchMarker);
+      
+      searchMarker = L.marker([lat, lon], {
+        icon: L.divIcon({
+          html: '<i class="fas fa-search-location" style="font-size:24px; color:#2B6A4C; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.35))"></i>',
+          className: 'search-icon-marker',
+          iconSize: [24, 24],
+          iconAnchor: [12, 24],
+          popupAnchor: [0, -24]
+        })
+      }).addTo(map);
+      
+      searchMarker.bindPopup(`
+        <div class="popup-title">Lokasi Koordinat</div>
+        <div class="popup-coords">📍 ${lat.toFixed(6)}, ${lon.toFixed(6)}</div>
+      `).openPopup();
+      
+      map.flyTo([lat, lon], zoomLevel, { duration: 1.5 });
+      
+      if (typeof showToast === 'function') {
+        showToast('✅ Lokasi ditemukan (Koordinat)!', 'success');
+      }
+      return;
+    }
+  }
+
   fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`, {
     headers: { 'Accept-Language': 'id' }
   })
